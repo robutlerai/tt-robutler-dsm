@@ -1,0 +1,6 @@
+Hey Robutler delta-sigma modulator (tt_um_robutler_dsm)
+Copyright 2026 Robutler. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The layout in gds/ was made with the SKY130 process kit.
+The kit and its cells: Copyright 2020 The SkyWater PDK Authors, licensed under the Apache License, Version 2.0 (see LICENSE).
+Source: https://github.com/google/skywater-pdk
