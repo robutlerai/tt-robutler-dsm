@@ -27,17 +27,22 @@ the bitstream and decimate it.
 
 ## Results
 
-Designed with REDA on Robutler (https://robutler.ai). Layout, routing, extraction and sign-off are REDA's, on sky130A,
+Designed with REDA on Robutler (https://robutler.ai). Layout, routing and extraction are REDA's, on sky130A,
 except the Tiny Tapeout precheck, which is Tiny Tapeout's own.
 
 | Check | Result |
 |---|---|
 | Tiny Tapeout precheck (tt-support-tools 21568ef7, and the GitHub action) | pass: 17 checks, 0 failures, 0 errors |
 | DRC | Magic full DRC 0; KLayout FEOL, BEOL and off-grid 0; latch-up rules LU.2, LU.2.1, LU.3: 0 |
-| LVS | match, certificate accepted |
+| LVS | No match: values differ. The published layout was compared on 23 December with our own reference netlist of 12 November: no difference in the wiring was found. Five resistors are higher in the layout than in the reference, two of them by about 10 % and three by about 1 %: they are drawn as several pieces in series, and the reference counts one. The layout also has two more dummy transistors, tied to ground on every terminal. The simulations used the resistors as drawn. |
 
 Modulator performance, post-layout transient simulation (ngspice), 1 kHz tone at -6 dBFS, 1.024 MHz clock, the last
 4,096 clocks analysed with a Hann window, signal band 0 to 4 kHz. Target: SNDR of at least 60 dB at every corner.
+
+Simulated from a netlist extracted from the layout on 12 November. Its devices and wiring match the published layout; the
+wire capacitances were not compared. The simulation has wire capacitance but no wire resistance, no noise of transistors
+and resistors, and not the transistors' distances to the diffusion edge; dither is off. The figures therefore show quantisation noise, distortion and the solver's own error; a chip's SNR can be expected to be
+lower. All six runs use changed resistor models: the voltage across a resistor is limited to 10 V in their equations.
 
 | Corner | Temperature | Supply | SNDR | SNR | ENOB | Result |
 |---|---|---|---|---|---|---|
@@ -48,10 +53,14 @@ Modulator performance, post-layout transient simulation (ngspice), 1 kHz tone at
 | ff | -40 C | 1.98 V | 83.08 dB | 87.67 dB | 13.51 bit | pass |
 | ss | -40 C | 1.62 V | 15.80 dB | 73.02 dB | 2.33 bit | **fail** |
 
+The ff, -40 C row is being simulated again on another machine, with the foundry's own resistor models. The result is
+expected at the end of December. Three earlier runs of this corner gave no usable result. One started from voltages the
+circuit cannot have. In one, the simulation jumped after 93 us to a state the circuit cannot have; a repeat of that moment
+shows about 3,000 V inside a 1.98 V circuit. What set that off is not known. One stopped after 16 us.
+
 **The ss, -40 C corner fails.** The loop compresses: for a 0.50 FS input the output tone is 0.385 FS (the passing
-corners give 0.496 to 0.497 FS), and the second harmonic is about -16.5 dB relative to the tone. The result is the same
-with the foundry's standard models and with a variant whose resistor models are held to their valid range, and
-every node stays within the supply rails, so it is not a simulation artifact. The cause is not yet known. The passing corners were simulated at a relative tolerance of 5e-4.
+corners give 0.496 to 0.497 FS), and the second harmonic is about -16.5 dB relative to the tone. A repeat with
+the foundry's standard models gives 15.79 dB, the run in the table 15.80 dB. The cause is not yet known. The passing corners were simulated at a relative tolerance of 5e-4.
 
 ## Figures
 
